@@ -10,6 +10,8 @@ A classic automotive CAN bus prototype using two **ESP32** microcontrollers (via
 ![Complete CAN Bus Circuit Schematic](schema.jpeg)
 
 
+
+
 ```text
 [LM35 Sensor] ──► [ESP32 #1 (ECU 1)] ──► [SN65HVD230]
                                                │
@@ -25,7 +27,7 @@ CAN ID,Direction,DLC,Payload (DATA[0]),Description
 0x101,ECU 2 ➔ ECU 1,1,0x01 (ON) / 0x00 (OFF),Cooling fan / relay state feedback
 
 
-🛠️ Hardware & Wiring
+###🛠️ Hardware  
 
 Components
 - 2× ESP32 DevKit V1 (using built-in TWAI controller)
@@ -35,25 +37,33 @@ Components
 - 1× DC Cooling Fan + External DC Power Supply
 - 2× $100\,\Omega$ Termination Resistors (placed across CAN_H and CAN_L at each bus end)
 
-Pinout Connections
-ECU 1 (Acquisition & TX),Pin,Peripheral / Bus
-ESP32 #1,5V / GPIO34 / GND,LM35 (VCC / VOUT / GND)
-ESP32 #1,3.3V / GND / GPIO5 / GPIO21,SN65HVD230 #1 (VCC / GND / CTX / CRX)
 
-ECU 2 (RX & Actuation),Pin,Peripheral / Bus
-ESP32 #2,3.3V / GND / GPIO5 / GPIO21,SN65HVD230 #2 (VCC / GND / CTX / CRX)
-ESP32 #2,GPIO26 / GND,Relay Module (IN / GND)
-Relay,COM / NO,DC Power Supply (+) ➔ DC Fan (+)
+#### 🔌 Wiring Summary
 
-⚙️ Control Logic & Safety
-Threshold Rule: If $T > 10\,^\circ\text{C}$ (demo threshold) you can use whatever you want for the threshold , the relay triggers (LOW) and turns the fan ON.
-Failsafe Timeout: If ECU 2 receives no valid CAN frames for 5 seconds, the relay automatically opens (HIGH) to place the system in a safe idle state.
+* **ECU 1 (`Code_for_ECU1.ino`)**
+  * **LM35:** `VCC` ➔ `5V`, `VOUT` ➔ `GPIO34`, `GND` ➔ `GND` (ESP32 #1)
+  * **SN65HVD230 #1:** `VCC` ➔ `3.3V`, `GND` ➔ `GND`, `CTX` ➔ `GPIO5`, `CRX` ➔ `GPIO21` (ESP32 #1)
+* **Common CAN Bus**
+  * **Differential Lines:** `H` ↔ `H` (`CAN_H`) and `L` ↔ `L` (`CAN_L`) between both transceivers, with a **$100\,\Omega$ termination resistor** across `CAN_H` and `CAN_L` at each end
+  * **Common Ground:** Direct `GND` wire linking `ESP32 #1` and `ESP32 #2`
+* **ECU 2 (`Code_for_ECU2.ino`)**
+  * **SN65HVD230 #2:** `VCC` ➔ `3.3V`, `GND` ➔ `GND`, `CTX` ➔ `GPIO5`, `CRX` ➔ `GPIO21` (ESP32 #2)
+  * **Relay Module:** `IN` ➔ `GPIO26`, `GND` ➔ `GND` (ESP32 #2), `VCC` ➔ adapted supply (`3.3V` / `5V`)
+  * **DC Cooling Fan:** `Fan (+)` ➔ `Relay NO` (`Relay COM` ➔ `DC PSU +`), `Fan (-)` ➔ `DC PSU (-)`
+```[cite: 1, 6, 7, 9, 12]
 
-Demo
+
+##### ⚙️ Control Logic & Safety
+
+* **Threshold Rule:** If $T > 10\,^\circ\text{C}$ (demo threshold; adjust to your target operating threshold, e.g., $30\text{–}40\,^\circ\text{C}$ for real use), the relay activates (`LOW`, active-LOW module) and turns the fan **ON**; otherwise it remains **OFF**[cite: 9, 13].
+* **Failsafe Timeout:** If ECU 2 receives no valid CAN frames for **5 seconds**, the relay automatically opens (`HIGH`) and turns the fan **OFF** to place the system in a safe idle state[cite: 9, 13].
+
+###### Demo
 
 ![The results with the First ECU_Temp](ecu_temp.jpeg)
 
 ![The results with the second ECU_Fan](fan.jpeg)
+
 
 👥 Authors & Context
 

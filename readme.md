@@ -66,5 +66,5 @@ A classic automotive CAN bus prototype built using two **ESP32** microcontroller
 
 ## 👤 Author & Contact
 
-* **Author:** Abdelaziz El-Fargaoui (Engineering Student — FST Fès, Université Sidi Mohamed Ben Abdellah)
+* **Author:**Abdelaziz El-Fargaoui, Hamza Ech-Chariy, Doha El Bachiri, Aicha Ameziane, Moussa Camara, Majida Elhakmaoui, Wondé Mara
 * **Email:** abdelazizelfarjaoui@gmail.com
